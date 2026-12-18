@@ -1,0 +1,49 @@
+package com.csk.emp.controller;
+
+import com.csk.emp.entity.Emp;
+import com.csk.emp.service.EmpService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.util.List;
+
+/**
+ * 员工信息控制器
+ *
+ * @author 陈绍坤
+ */
+@Controller
+@RequestMapping("/emp")
+public class EmpController {
+
+    @Autowired
+    private EmpService empService;
+
+    /**
+     * 查询全部员工，返回 JSON 数组
+     * GET http://localhost:8080/emp/list
+     */
+    @GetMapping("/list")
+    @ResponseBody
+    public List<Emp> list() {
+        return empService.findAll();
+    }
+
+    /**
+     * 按员工编号查询，返回 JSON 对象
+     * GET http://localhost:8080/emp/7839
+     */
+    @GetMapping("/{empno}")
+    @ResponseBody
+    public Emp getByEmpno(@PathVariable("empno") Integer empno) {
+        Emp emp = empService.findByEmpno(empno);
+        if (emp == null) {
+            throw new IllegalArgumentException("员工不存在，empno=" + empno);
+        }
+        return emp;
+    }
+}

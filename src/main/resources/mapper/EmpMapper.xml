@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csk.emp.mapper.EmpMapper">
+
+    <!-- 结果映射：数据库字段 -> 实体属性 -->
+    <resultMap id="EmpResultMap" type="com.csk.emp.entity.Emp">
+        <id     property="empno"    column="empno"/>
+        <result property="ename"    column="ename"/>
+        <result property="mgr"      column="mgr"/>
+        <result property="job"      column="job"/>
+        <result property="hiredate" column="hiredate"/>
+        <result property="sal"      column="sal"/>
+        <result property="comm"     column="comm"/>
+        <result property="deptno"   column="deptno"/>
+    </resultMap>
+
+    <!-- 查询全部员工 -->
+    <select id="selectAll" resultMap="EmpResultMap">
+        SELECT empno, ename, mgr, job, hiredate, sal, comm, deptno
+        FROM emp
+        ORDER BY empno
+    </select>
+
+    <!-- 按员工编号查询 -->
+    <select id="selectByEmpno" parameterType="int" resultMap="EmpResultMap">
+        SELECT empno, ename, mgr, job, hiredate, sal, comm, deptno
+        FROM emp
+        WHERE empno = #{empno}
+    </select>
+
+    <!-- 按部门编号查询 -->
+    <select id="selectByDeptno" parameterType="int" resultMap="EmpResultMap">
+        SELECT empno, ename, mgr, job, hiredate, sal, comm, deptno
+        FROM emp
+        WHERE deptno = #{deptno}
+        ORDER BY empno
+    </select>
+
+    <!-- 统计员工总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM emp
+    </select>
+
+    <!-- 新增员工 -->
+    <insert id="insert" parameterType="com.csk.emp.entity.Emp">
+        INSERT INTO emp (empno, ename, mgr, job, hiredate, sal, comm, deptno)
+        VALUES (#{empno}, #{ename}, #{mgr}, #{job}, #{hiredate}, #{sal}, #{comm}, #{deptno})
+    </insert>
+
+    <!-- 按员工编号动态更新：只更新传入的非空字段 -->
+    <update id="updateByEmpno" parameterType="com.csk.emp.entity.Emp">
+        UPDATE emp
+        <set>
+            <if test="ename != null and ename != ''">ename = #{ename},</if>
+            <if test="mgr != null">mgr = #{mgr},</if>
+            <if test="job != null and job != ''">job = #{job},</if>
+            <if test="hiredate != null">hiredate = #{hiredate},</if>
+            <if test="sal != null">sal = #{sal},</if>
+            <if test="comm != null">comm = #{comm},</if>
+            <if test="deptno != null">deptno = #{deptno},</if>
+        </set>
+        WHERE empno = #{empno}
+    </update>
+
+</mapper>
