@@ -7,6 +7,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -63,6 +65,23 @@ public class EmpController {
         result.put("code", 200);
         result.put("msg", "新增成功");
         result.put("data", saved);
+        return result;
+    }
+
+    /**
+     * 任务4：PUT 请求修改员工信息
+     * PUT http://localhost:8080/emp/update
+     * 请求体 JSON 中必须携带 empno，可选携带 ename/mgr/job/hiredate/sal/comm/deptno，
+     * 仅更新传入的字段；@ResponseBody 将返回对象序列化为 JSON，data 为修改后的最新数据。
+     */
+    @PutMapping("/update")
+    @ResponseBody
+    public Map<String, Object> update(@RequestBody Emp emp) {
+        Emp updated = empService.update(emp);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("code", 200);
+        result.put("msg", "修改成功");
+        result.put("data", updated);
         return result;
     }
 }

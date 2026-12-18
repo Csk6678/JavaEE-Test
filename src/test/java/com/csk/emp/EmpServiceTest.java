@@ -90,4 +90,46 @@ class EmpServiceTest {
         noEname.setEmpno(9003);
         assertThrows(IllegalArgumentException.class, () -> empService.add(noEname));
     }
+
+    @Test
+    @Transactional
+    @DisplayName("任务4：按empno修改字段，返回修改后最新数据，未传字段保持不变")
+    void testUpdateSuccess() {
+        Emp req = new Emp();
+        req.setEmpno(7369);
+        req.setEname("SMITH-JR");
+        req.setJob("ANALYST");
+        req.setSal(new BigDecimal("2000.00"));
+
+        Emp updated = empService.update(req);
+        assertNotNull(updated);
+        assertEquals("SMITH-JR", updated.getEname());
+        assertEquals("ANALYST", updated.getJob());
+        assertEquals(0, new BigDecimal("2000.00").compareTo(updated.getSal()));
+        // 未传入的字段保持原值
+        assertEquals(7902, updated.getMgr());
+        assertEquals(20, updated.getDeptno());
+        assertEquals(LocalDate.of(1980, 12, 17), updated.getHiredate());
+    }
+
+    @Test
+    @DisplayName("任务4：修改不存在的员工应抛出异常")
+    void testUpdateNotFound() {
+        Emp req = new Emp();
+        req.setEmpno(99999);
+        req.setEname("GHOST");
+        IllegalArgumentException ex =
+                assertThrows(IllegalArgumentException.class, () -> empService.update(req));
+        assertTrue(ex.getMessage().contains("不存在"));
+    }
+
+    @Test
+    @DisplayName("任务4：未传empno或未传任何修改字段应抛出异常")
+    void testUpdateInvalidRequest() {
+        assertThrows(IllegalArgumentException.class, () -> empService.update(new Emp()));
+
+        Emp onlyEmpno = new Emp();
+        onlyEmpno.setEmpno(7369);
+        assertThrows(IllegalArgumentException.class, () -> empService.update(onlyEmpno));
+    }
 }

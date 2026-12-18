@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "员工信息管理-课程设计接口测试",
+    "description": "JavaEE框架技术课程设计（陈绍坤 2024105470103）\n任务1查询 / 任务2新增 / 任务4 PUT修改 接口测试集合。\n使用前先启动应用：mvn spring-boot:run",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "任务1-查询全部员工 GET /emp/list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/emp/list", "host": ["{{baseUrl}}"], "path": ["emp", "list"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+              "pm.test('返回员工数组', () => {",
+              "    const list = pm.response.json();",
+              "    pm.expect(list).to.be.an('array');",
+              "    pm.expect(list.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "任务1-按编号查询 GET /emp/7839",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/emp/7839", "host": ["{{baseUrl}}"], "path": ["emp", "7839"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+              "pm.test('7839 为 KING', () => pm.expect(pm.response.json().ename).to.eql('KING'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "任务2-新增员工 POST /emp/add",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "empno", "value": "8002" },
+            { "key": "ename", "value": "LISI" },
+            { "key": "mgr", "value": "7839" },
+            { "key": "job", "value": "CLERK" },
+            { "key": "hiredate", "value": "2026-12-18" },
+            { "key": "sal", "value": "4200.00" },
+            { "key": "deptno", "value": "10" }
+          ]
+        },
+        "url": { "raw": "{{baseUrl}}/emp/add", "host": ["{{baseUrl}}"], "path": ["emp", "add"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+              "pm.test('新增成功 code=200', () => pm.expect(pm.response.json().code).to.eql(200));",
+              "pm.test('返回入库数据', () => pm.expect(pm.response.json().data.empno).to.eql(8002));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "任务2-新增重复编号(异常) POST /emp/add",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "empno", "value": "7369" },
+            { "key": "ename", "value": "DUP" }
+          ]
+        },
+        "url": { "raw": "{{baseUrl}}/emp/add", "host": ["{{baseUrl}}"], "path": ["emp", "add"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('业务失败 code=400', () => pm.expect(pm.response.json().code).to.eql(400));",
+              "pm.test('提示编号已存在', () => pm.expect(pm.response.json().msg).to.include('已存在'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "任务4-PUT修改员工(正常) PUT /emp/update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"empno\": 8001,\n  \"ename\": \"ZHANGSANFENG\",\n  \"mgr\": 7566,\n  \"job\": \"MANAGER\",\n  \"hiredate\": \"2026-12-01\",\n  \"sal\": 8800.00\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/emp/update", "host": ["{{baseUrl}}"], "path": ["emp", "update"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+              "pm.test('修改成功 code=200', () => pm.expect(pm.response.json().code).to.eql(200));",
+              "pm.test('data 为修改后新数据', () => {",
+              "    const d = pm.response.json().data;",
+              "    pm.expect(d.ename).to.eql('ZHANGSANFENG');",
+              "    pm.expect(d.job).to.eql('MANAGER');",
+              "    pm.expect(d.sal).to.eql(8800);",
+              "    pm.expect(d.hiredate).to.eql('2026-12-01');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "任务4-PUT仅修改sal(部分字段) PUT /emp/update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"empno\": 7369,\n  \"sal\": 1500.00\n}" },
+        "url": { "raw": "{{baseUrl}}/emp/update", "host": ["{{baseUrl}}"], "path": ["emp", "update"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('修改成功', () => pm.expect(pm.response.json().code).to.eql(200));",
+              "pm.test('sal 已更新且其余字段不变', () => {",
+              "    const d = pm.response.json().data;",
+              "    pm.expect(d.sal).to.eql(1500);",
+              "    pm.expect(d.ename).to.eql('SMITH');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "任务4-PUT修改不存在员工(异常) PUT /emp/update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"empno\": 99999,\n  \"ename\": \"GHOST\"\n}" },
+        "url": { "raw": "{{baseUrl}}/emp/update", "host": ["{{baseUrl}}"], "path": ["emp", "update"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('业务失败 code=400', () => pm.expect(pm.response.json().code).to.eql(400));",
+              "pm.test('提示员工不存在', () => pm.expect(pm.response.json().msg).to.include('不存在'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "任务4-PUT缺少empno(异常) PUT /emp/update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"ename\": \"NOEMPNO\"\n}" },
+        "url": { "raw": "{{baseUrl}}/emp/update", "host": ["{{baseUrl}}"], "path": ["emp", "update"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('业务失败 code=400', () => pm.expect(pm.response.json().code).to.eql(400));",
+              "pm.test('提示empno不能为空', () => pm.expect(pm.response.json().msg).to.include('empno'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
