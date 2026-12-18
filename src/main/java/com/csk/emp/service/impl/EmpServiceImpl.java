@@ -39,4 +39,25 @@ public class EmpServiceImpl implements EmpService {
         }
         return empMapper.selectByDeptno(deptno);
     }
+
+    @Override
+    public Emp add(Emp emp) {
+        // ===== 业务校验 =====
+        if (emp == null || emp.getEmpno() == null) {
+            throw new IllegalArgumentException("员工编号 empno 不能为空");
+        }
+        if (emp.getEname() == null || emp.getEname().trim().isEmpty()) {
+            throw new IllegalArgumentException("员工姓名 ename 不能为空");
+        }
+        if (empMapper.selectByEmpno(emp.getEmpno()) != null) {
+            throw new IllegalArgumentException("员工编号已存在，empno=" + emp.getEmpno());
+        }
+        if (emp.getSal() != null && emp.getSal().signum() < 0) {
+            throw new IllegalArgumentException("月薪 sal 不能为负数");
+        }
+        emp.setEname(emp.getEname().trim());
+        empMapper.insert(emp);
+        // 返回入库后的完整数据
+        return empMapper.selectByEmpno(emp.getEmpno());
+    }
 }

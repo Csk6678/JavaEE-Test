@@ -19,4 +19,7 @@ public interface EmpService {
 
     /** 按部门编号查询 */
     List<Emp> findByDeptno(Integer deptno);
+
+    /** 新增员工（含业务校验），返回新增后的员工数据 */
+    Emp add(Emp emp);
 }

@@ -1,6 +1,7 @@
 package com.csk.emp.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -25,7 +26,8 @@ public class Emp {
     /** 岗位 */
     private String job;
 
-    /** 入职日期 */
+    /** 入职日期：@DateTimeFormat 处理表单字符串绑定，@JsonFormat 处理 JSON 序列化 */
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private LocalDate hiredate;
 

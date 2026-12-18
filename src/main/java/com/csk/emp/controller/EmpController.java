@@ -6,10 +6,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 员工信息控制器
@@ -45,5 +48,21 @@ public class EmpController {
             throw new IllegalArgumentException("员工不存在，empno=" + empno);
         }
         return emp;
+    }
+
+    /**
+     * 任务2：新增员工（update.html 表单提交，application/x-www-form-urlencoded）
+     * POST http://localhost:8080/emp/add
+     * 返回统一 JSON 结构：{code, msg, data}
+     */
+    @PostMapping("/add")
+    @ResponseBody
+    public Map<String, Object> add(Emp emp) {
+        Emp saved = empService.add(emp);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("code", 200);
+        result.put("msg", "新增成功");
+        result.put("data", saved);
+        return result;
     }
 }

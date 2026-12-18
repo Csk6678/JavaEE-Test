@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工列表 - 员工信息管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; background: #f0f2f5; padding: 40px 16px; }
+        .card { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 10px;
+                box-shadow: 0 2px 12px rgba(0,0,0,.08); padding: 28px 32px; }
+        .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        h1 { font-size: 22px; color: #1f2d3d; }
+        .sub { color: #8492a6; font-size: 13px; margin-top: 4px; }
+        .btn { height: 38px; padding: 0 20px; border: none; border-radius: 6px; font-size: 14px;
+               cursor: pointer; background: #3b82f6; color: #fff; text-decoration: none;
+               display: inline-flex; align-items: center; }
+        .btn:hover { background: #2f6fe0; }
+        .btn.ghost { background: #fff; color: #3b82f6; border: 1px solid #3b82f6; margin-right: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #ebeef5; }
+        th { background: #f7f9fc; color: #475669; font-weight: 600; }
+        tr:hover td { background: #f5f9ff; }
+        .empty { text-align: center; color: #8492a6; padding: 30px 0; }
+        #count { color: #3b82f6; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="head">
+        <div>
+            <h1>员工信息列表</h1>
+            <p class="sub">任务1：GET /emp/list 查询结果展示，共 <span id="count">0</span> 名员工</p>
+        </div>
+        <div>
+            <button class="btn ghost" onclick="loadData()">刷新</button>
+            <a class="btn" href="update.html">+ 新增员工</a>
+        </div>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th>编号</th><th>姓名</th><th>上级编号</th><th>岗位</th>
+            <th>入职日期</th><th>月薪</th><th>奖金</th><th>部门</th>
+        </tr>
+        </thead>
+        <tbody id="tbody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+    </table>
+</div>
+
+<script>
+    async function loadData() {
+        const tbody = document.getElementById('tbody');
+        try {
+            const resp = await fetch('/emp/list');
+            const list = await resp.json();
+            document.getElementById('count').textContent = list.length;
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty">暂无员工数据</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(e => `
+                <tr>
+                    <td>${e.empno}</td>
+                    <td>${e.ename ?? ''}</td>
+                    <td>${e.mgr ?? '-'}</td>
+                    <td>${e.job ?? ''}</td>
+                    <td>${e.hiredate ?? ''}</td>
+                    <td>${e.sal ?? ''}</td>
+                    <td>${e.comm ?? '-'}</td>
+                    <td>${e.deptno ?? ''}</td>
+                </tr>`).join('');
+        } catch (err) {
+            tbody.innerHTML = '<tr><td colspan="8" class="empty">加载失败：' + err.message + '</td></tr>';
+        }
+    }
+    loadData();
+</script>
+</body>
+</html>
